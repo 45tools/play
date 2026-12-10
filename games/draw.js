@@ -60,8 +60,9 @@ html.drlock,html.drlock body{overscroll-behavior:none;overflow:hidden;touch-acti
 .drbar{flex:none;background:#fff;border-top:1px solid #D9DEE8;padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;flex-direction:column;gap:7px}
 .drtools,.drcols,.drsizes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .drtools::-webkit-scrollbar,.drcols::-webkit-scrollbar{display:none}
-.drtools button{flex:1 1 0;min-width:0;height:46px;border-radius:14px;border:2px solid transparent;background:#F1F4FA;color:#14213D;font:700 11px "M PLUS Rounded 1c",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 6px;touch-action:manipulation}
-.drtools button b{font-size:19px;line-height:1}
+.drtools button{flex:1 1 0;min-width:0;height:48px;border-radius:14px;border:2px solid transparent;background:#F1F4FA;color:#14213D;font:700 11px "M PLUS Rounded 1c",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 1px;touch-action:manipulation}
+.drtools button b{display:block;width:100%;height:22px;font-size:19px;line-height:22px;text-align:center;font-weight:400}
+.drtools button span{display:block;width:100%;font-size:10px;line-height:13px;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.02em}
 .drtools button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,#fff)}
 .drcols button{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #C9D0DD;padding:0;touch-action:manipulation}
 .drcols button.on{box-shadow:0 0 0 3px var(--accent)}
@@ -69,7 +70,7 @@ html.drlock,html.drlock body{overscroll-behavior:none;overflow:hidden;touch-acti
 .drsizes button i{display:block;border-radius:50%;background:#14213D}
 .drsizes button.on{border-color:var(--accent)}
 .drsizes .drhint{font-size:11px;color:#6B7486;margin-left:4px;white-space:nowrap}
-.drb .ic{width:22px;height:22px}
+.drb .ic{display:block;width:22px;height:22px;margin:0}
 .drsh{position:fixed;inset:0;z-index:95;background:rgba(20,33,61,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .drsh[hidden]{display:none}
 .drshin{background:#fff;border-radius:20px;padding:14px;width:min(420px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px;align-items:stretch}
@@ -108,7 +109,7 @@ const DR={
     $("#drClear").onclick=()=>this.clearAll();
     $("#drShX").onclick=()=>this.closeSheet(); $("#drSh").onclick=e=>{ if(e.target.id==="drSh") this.closeSheet(); };
     $("#drShNow").onclick=()=>this.saveAs("now"); $("#drShWp").onclick=()=>this.saveAs("wp");
-    $("#drShCont").onclick=()=>{ const g=this.sh&&this.sh.gal; this.closeSheet(); if(g) this.start(g.img,g.id); };
+    $("#drShCont").onclick=()=>{ const g=this.sh&&this.sh.gal; this.closeSheet(); if(g) this.start(g.img,g.id,g); };
     const cv=this.cv;
     cv.addEventListener("pointerdown",e=>this.down(e)); cv.addEventListener("pointermove",e=>this.move(e));
     ["pointerup","pointercancel","pointerleave"].forEach(n=>cv.addEventListener(n,e=>this.up(e)));
@@ -126,9 +127,11 @@ const DR={
     else if(!on&&this.locked){ this.locked=false; removeEventListener("popstate",this.onPop); document.removeEventListener("touchmove",this.onMove); removeEventListener("resize",this.onResize); try{ if(history.state&&history.state.dr) history.back(); }catch(e){} } },
 
   /* ---------- 描く ---------- */
-  start(bg,galId){ this.st={ops:[],redo:[],cur:null,pp:this.s.pp,bg:null,dirty:false,galId:galId==null?null:galId};
+  start(bg,galId,g){ const ops=g&&Array.isArray(g.ops)?JSON.parse(JSON.stringify(g.ops)):null;
+    this.st={ops:ops||[],redo:[],cur:null,pp:ops&&g.pp?g.pp:this.s.pp,bg:null,dirty:false,galId:galId==null?null:galId}; if(ops) bg=null;
     this.view("play"); this.lock(true); this.paintBar();
-    requestAnimationFrame(()=>{ this.fit(); if(bg){ const im=new Image(); im.onload=()=>{ this.st.bg=im; this.redraw(); }; im.src=bg; } }); },
+    const st=this.st; requestAnimationFrame(()=>{ this.fit(); this.redraw();
+      if(bg){ const im=new Image(); im.onload=()=>{ if(this.st!==st) return; st.bg=im; this.redraw(); }; im.src=bg; } }); },
   fit(){ const cv=this.cv,r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
     const w=Math.round(r.width*d),h=Math.round(r.height*d); if(cv.width===w&&cv.height===h&&this.ctx) return;
     cv.width=w; cv.height=h; this.ctx=cv.getContext("2d",{willReadFrequently:true}); this.d=d; this.redraw(); },
@@ -205,7 +208,7 @@ const DR={
 
   /* ---------- 道具のバー ---------- */
   paintBar(){ const s=this.s,st=this.st;
-    $("#drTools").innerHTML=TOOLS.map(([k,e])=>`<button data-t="${k}" class="${s.tool===k?"on":""}"><b>${k==="stamp"?this.stEmoji(s.stp):e}</b>${esc(t("drT_"+k))}</button>`).join("");
+    $("#drTools").innerHTML=TOOLS.map(([k,e])=>`<button data-t="${k}" class="${s.tool===k?"on":""}"><b>${k==="stamp"?this.stEmoji(s.stp):e}</b><span>${esc(t("drT_"+k))}</span></button>`).join("");
     $$("#drTools button").forEach(b=>b.onclick=()=>{ const k=b.dataset.t; if(k==="stamp"&&s.tool==="stamp"){ s.stp=(s.stp+1)%STAMPS.length; toast(t("drS_"+STAMPS[s.stp])); } s.tool=k; this.save(); this.paintBar(); });
     $("#drCols").innerHTML=COLS.map((c,i)=>`<button data-c="${i}" class="${s.col===i?"on":""}" style="background:${c}" aria-label="${c}"></button>`).join("");
     $$("#drCols button").forEach(b=>b.onclick=()=>{ s.col=+b.dataset.c; if(s.tool==="erase") s.tool="pen"; this.save(); this.paintBar(); });
@@ -251,8 +254,11 @@ const DR={
   // ギャラリー（このスマホの中に、新しい順に6枚まで）
   keep(){ const st=this.st; if(!st||!st.ops.length) return; const cv=this.cv,k=Math.min(1,640/cv.width),o=document.createElement("canvas"); o.width=Math.round(cv.width*k); o.height=Math.round(cv.height*k);
     o.getContext("2d").drawImage(cv,0,0,o.width,o.height); let url; try{ url=o.toDataURL("image/jpeg",.82); }catch(e){ return; }
-    const g=store.get("p_draw_gal",[]); if(st.galId!=null){ const i=g.findIndex(x=>x.id===st.galId); if(i>=0) g.splice(i,1); } st.galId=Date.now(); g.unshift({id:st.galId,img:url});
-    while(g.length>6) g.pop(); for(let n=g.length;n>0;n--){ try{ store.set("p_draw_gal",g.slice(0,n)); break; }catch(e){} } st.dirty=false; },
+    const g=store.get("p_draw_gal",[]); if(st.galId!=null){ const i=g.findIndex(x=>x.id===st.galId); if(i>=0) g.splice(i,1); } st.galId=Date.now(); const it={id:st.galId,img:url};
+    if(!st.bg){ const js=JSON.stringify(st.ops); if(js.length<400000){ it.ops=st.ops; it.pp=st.pp; } } g.unshift(it);
+    while(g.length>6) g.pop(); const put=v=>{ try{ localStorage.setItem("p_draw_gal",JSON.stringify(v)); return true; }catch(e){ return false; } };
+    let ok=put(g); while(!ok&&g.some((x,i)=>i>0&&x.ops)){ const i=g.map(x=>!!x.ops).lastIndexOf(true); delete g[i].ops; ok=put(g); }
+    while(!ok&&g.length>1){ g.pop(); ok=put(g); } if(!ok&&g[0].ops){ delete g[0].ops; put(g); } st.dirty=false; },
   gallery(){ const g=store.get("p_draw_gal",[]),el=$("#drGal"); if(!el) return;
     el.innerHTML=g.length?g.map(x=>`<figure><img src="${x.img}" data-id="${x.id}" alt=""><button data-del="${x.id}" aria-label="delete">×</button></figure>`).join("")+`<p>${esc(t("drGalNote"))}</p>`:`<p>${esc(t("drGalEmpty"))}</p>`;
     $$("img",el).forEach(im=>im.onclick=()=>{ const g=store.get("p_draw_gal",[]).find(x=>String(x.id)===im.dataset.id); if(g) this.sheet({img:g.img,gal:g}); });
