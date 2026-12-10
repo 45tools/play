@@ -6,7 +6,7 @@ import asyncio, sys, os, json
 from studio import Studio, APP
 
 COL = {"ira": "#FF6A3D", "rv": "#1F9D6B", "kesi": "#0FAFB4", "one": "#8A5CF6"}
-NAME = {"ira": {"ja": "イライラ棒", "en": "Steady", "zh-Hant": "穿越迷道"},
+NAME = {"ira": {"ja": "イライラボール", "en": "Steady", "zh-Hant": "穿越迷道"},
         "rv": {"ja": "リバーシ", "en": "Reversi", "zh-Hant": "黑白棋"},
         "kesi": {"ja": "消しゴムおとし", "en": "Eraser Flick", "zh-Hant": "橡皮擦大戰"},
         "one": {"ja": "1分体感", "en": "One Minute", "zh-Hant": "1分鐘體感"}}
@@ -19,14 +19,14 @@ END = {"ja": ("無料・広告なし・インストール不要", ["体を動か
        "zh-Hant": ("免費・無廣告・免安裝", ["動一動身體", "一個人或兩個人"], "每週六新增遊戲")}
 L = {  # 読み上げ（字幕も同じ文）。最後は締めのことば
  "ira": {
-  "ja": ["45 Play、イライラ棒。かべにふれずに、玉をゴールへ運ぼう。", "スマホを傾けて玉を転がします。指でなぞって動かすこともできます。",
-         "かべにふれると、ハートがひとつ減って、チェックポイントからやり直し。", "全部で10面。だんだん道がせまくなり、回るバーも出てきます。",
+  "ja": ["45 Play、イライラボール。かべにふれずに、玉をゴールへ運ぼう。", "スマホを傾けて玉を転がします。指でなぞって動かすこともできます。",
+         "かべにふれるとハートがひとつ減って、チェックポイントからやり直し。ハートは5つです。", "最初は道の広い練習が3面。本編は全10面で、道がせまくなり、回るバーも出てきます。",
          "45 Play。無料・広告なしで、ブラウザですぐ遊べます。"],
   "en": ["45 Play: Steady. Get the ball to the goal without touching the walls.", "Tilt your phone to roll the ball, or slide your finger to move it.",
-         "Touch a wall and you lose a heart and go back to the checkpoint.", "Ten stages. The path gets narrower, and spinning bars appear.",
+         "Touch a wall and you lose a heart and go back to the checkpoint. You have five hearts.", "Start with three wide practice stages. Then ten stages where the path narrows and spinning bars appear.",
          "45 Play. Free, no ads, right in your browser."],
   "zh-Hant": ["45 Play，穿越迷道。不碰到牆，把球送到終點。", "傾斜手機讓球滾動，也可以用手指滑動來移動。",
-         "碰到牆就會少一顆愛心，並從檢查點重來。", "共10關，通道越來越窄，還會出現旋轉的桿子。",
+         "碰到牆就會少一顆愛心，並從檢查點重來。愛心有5顆。", "先有3關通道很寬的練習。正式關卡共10關，通道越來越窄，還會出現旋轉的桿子。",
          "45 Play，免費、無廣告，用瀏覽器馬上就能玩。"]},
  "rv": {
   "ja": ["45 Play、リバーシ。相手の石をはさんで、ひっくり返そう。", "CPUと対戦するか、1台のスマホで2人対戦。CPUの強さは3段階です。",
@@ -39,14 +39,14 @@ L = {  # 読み上げ（字幕も同じ文）。最後は締めのことば
          "可以下的地方會出現小圓點。", "下錯了就按「悔棋」退回一步。最後棋子多的一方獲勝！",
          "45 Play，免費、無廣告，用瀏覽器馬上就能玩。"]},
  "kesi": {
-  "ja": ["45 Play、消しゴムおとし。消しゴムを飛ばして、相手を机から落とそう。", "形は伸ばしたり曲げたりできますが、面積はいつも同じです。",
-         "自分の消しゴムを指でスワイプ。長くスワイプするほど、強く飛びます。", "机の上には、動かない障害物も。先に相手を落としたほうの勝ち！",
+  "ja": ["45 Play、消しゴムおとし。消しゴムを飛ばして、相手を机から落とそう。", "床のすべりやすさは、つるつる・ふつう・ざらざらの3つ。机の上の障害物の数も選べます。",
+         "自分の消しゴムをスワイプ。長くスワイプするほど強く飛びます。タップした場所に力がかかるので、回し方も工夫できます。", "渦、ゴムボール、スポンジなど、ふしぎな障害物も。止まると、すべった距離が出ます。先に落としたほうの勝ち！",
          "45 Play。無料・広告なしで、ブラウザですぐ遊べます。"],
-  "en": ["45 Play: Eraser Flick. Flick your eraser and knock the other one off the desk.", "Stretch or bend its shape — the area always stays the same.",
-         "Swipe your eraser. The longer the swipe, the harder it flies.", "Watch out for obstacles on the desk. First to knock the other off wins!",
+  "en": ["45 Play: Eraser Flick. Flick your eraser and knock the other one off the desk.", "Pick the floor: slick, normal, or rough. You can also choose how many obstacles are on the desk.",
+         "Swipe your eraser. The longer the swipe, the harder it flies. Tap a spot first to push it there and make it spin.", "Watch for whirlpools, rubber balls and sponges. When it stops, you see how far it slid. First to knock the other off wins!",
          "45 Play. Free, no ads, right in your browser."],
-  "zh-Hant": ["45 Play，橡皮擦大戰。彈出橡皮擦，把對方撞下桌子。", "形狀可以拉長或彎曲，但面積永遠一樣。",
-         "用手指滑動自己的橡皮擦，滑得越長，飛得越用力。", "桌上還有不會動的障礙物。先把對方撞下去的人贏！",
+  "zh-Hant": ["45 Play，橡皮擦大戰。彈出橡皮擦，把對方撞下桌子。", "地板有滑溜、普通、粗糙3種，也可以選擇桌上障礙物的數量。",
+         "滑動自己的橡皮擦，滑得越長飛得越用力。先點一下位置，力就會加在那裡，還能讓它旋轉。", "還有漩渦、橡膠球、海綿等奇妙的障礙物。停下來時會顯示滑了多遠。先把對方撞下去的人贏！",
          "45 Play，免費、無廣告，用瀏覽器馬上就能玩。"]},
 }
 L["one"] = {
@@ -118,12 +118,13 @@ async def drive(s, frames, k=10, bad=False):
 async def ira(s, lang):
     T = L["ira"][lang]
     await opening(s, "ira", lang)
-    await s.js("store.set('p_ira_rec',{stage:9,ms:99000}); __b.MODS.ira.s.from=1; __b.MODS.ira.s.ctl='tilt'; __b.MODS.ira.refresh()")
+    await s.js("store.set('p_ira_rec2',{idx:12,ms:99000}); __b.MODS.ira.s.from=0; __b.MODS.ira.s.ctl='tilt'; __b.MODS.ira.refresh()")
     await s.scene("setup")
     await s.say(T[1]); await s.hold(0.6)
     await s.tap('#iraCtlSel [data-val="tilt"]', after=0.5)
     await s.tap('#iraCtlSel [data-val="finger"]', after=0.6)
-    await s.tap('#iraFromSel [data-val="1"]', after=0.3)
+    await s.tap('#iraFromSel [data-val="3"]', after=0.5)
+    await s.tap('#iraFromSel [data-val="0"]', after=0.3)
     await s.wait_speech()
     await s.tap('#dock [data-act="start"]', after=0.2)
     await s.scene("run")
@@ -136,7 +137,7 @@ async def ira(s, lang):
     await drive(s, 60)
     await s.wait_speech(0.2)
     await s.scene("hard")
-    await s.js("__b.MODS.ira.quit(); __b.MODS.ira.s.from=5; __b.MODS.ira.start()")
+    await s.js("__b.MODS.ira.quit(); __b.MODS.ira.s.from=7; __b.MODS.ira.start()")
     await s.say(T[3]); await s.hold(1.4)
     await drive(s, 95, k=8)
     await s.hold(1.5)
@@ -175,11 +176,15 @@ async def rv(s, lang):
 async def kesi(s, lang):
     T = L["kesi"][lang]
     await opening(s, "kesi", lang)
-    await s.js("(()=>{const m=__b.MODS.kesi; m.s={vs:'cpu',obs:2,p:[{type:'eraser',f:100,bend:0,rot:0},{type:'eraser',f:100,bend:0,rot:0}]}; m.refresh();})()")
+    await s.js("(()=>{const m=__b.MODS.kesi; m.s={vs:'cpu',obs:4,mu:.3,p:[{type:'eraser',f:100,bend:0,rot:0},{type:'eraser',f:100,bend:0,rot:0}]}; m.refresh();})()")
     await s.scene("setup")
     await s.say(T[1]); await s.hold(0.3)
     # 長さのスライダーを動かす
-    for sel, vals in (("#ksF0", range(100, 151, 5)), ("#ksB0", range(0, 121, 10))):
+    await s.tap('#ksMuSel [data-val="0.1"]', after=0.5)
+    await s.tap('#ksMuSel [data-val="0.6"]', after=0.5)
+    await s.tap('#ksMuSel [data-val="0.3"]', after=0.4)
+    await s.tap('#ksObsSel [data-val="4"]', after=0.3)
+    for sel, vals in (("#ksF0", range(100, 131, 5)),):
         loc, b = await s.box(sel)
         await s.move_to(b["x"] + b["width"] * .45, b["y"] + b["height"] / 2)
         for v in vals:
