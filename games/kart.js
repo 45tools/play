@@ -213,6 +213,13 @@ const KART={
     const sEnd=e=>{ if(this.steerId!==e.pointerId) return; this.steerId=null; this.inp.l=this.inp.r=false; bl.classList.remove("on"); br.classList.remove("on"); };
     ["pointerup","pointercancel","lostpointercapture"].forEach(n=>zone.addEventListener(n,sEnd));
     $("#ktExit").addEventListener("click",e=>{ e.stopPropagation(); if(this.st) this.pause(!this.st.paused); });
+    // 連打・2本指で画面が拡大しないようにする（iPhoneのSafariは touch-action だけでは防げないことがある）。押すボタン（✕・一時停止の画面）だけはタップを通す
+    const stg=$("#ktStage"), btn=e=>e.target.closest("#ktExit,.ktpause button"); let lt=0;
+    stg.addEventListener("touchstart",e=>{ if(e.cancelable&&(!btn(e)||e.touches.length>1)) e.preventDefault(); },{passive:false});
+    stg.addEventListener("touchmove",e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
+    stg.addEventListener("touchend",e=>{ const n=Date.now(); if(e.cancelable&&(!btn(e)||n-lt<350)) e.preventDefault(); lt=n; },{passive:false});
+    stg.addEventListener("dblclick",e=>e.preventDefault()); stg.addEventListener("contextmenu",e=>e.preventDefault());
+    ["gesturestart","gesturechange"].forEach(n=>document.addEventListener(n,e=>{ if(this.st) e.preventDefault(); },{passive:false}));
     $("#ktResume").onclick=()=>this.pause(false); $("#ktQuit").onclick=()=>this.quit();
     this.keys={};
     addEventListener("keydown",e=>{ if(!this.st||mode!=="kart") return; const k=e.key; this.keys[k]=true;
