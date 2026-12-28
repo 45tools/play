@@ -30,6 +30,7 @@ shell = open(S("src", "shell.html"), encoding="utf-8").read()
 # 簡体字：繁体字の文言から作る
 a = shell.index('"zh-Hant":{'); b = shell.index("/*ZH*/")
 zh = OpenCC("tw2sp").convert(shell[a:b].rstrip()).replace('"zh-Hant":{', '"zh":{', 1)
+zh = zh.replace("拷贝链接", "复制链接")  # 共有メニュー：自動変換だと「拷贝」になる
 shell = shell[:b] + "," + zh + "\n" + shell[b + len("/*ZH*/"):]
 ver = re.search(r'APP_VER="([^"]+)"', shell).group(1)
 
